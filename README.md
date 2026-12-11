@@ -12,7 +12,22 @@ Predicts, **5 minutes before I reach the northbound platform at Downtown Crossin
 | Ridge regression | 2.25 | 2.38 | 19.9% |
 | **Gradient boosting** | **1.99** | **2.07** | **17.1%** |
 
-## Reproduce every number and figure
+## Quick check: re-score the test set (no download, about 10 seconds)
+
+The held-out test quarter and the trained model are committed, so the final scores can be checked directly:
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m src.evaluate
+```
+
+This loads `eval/test_set.parquet` (99,849 test minutes: input features, rule baselines, true outcome) and
+`models/gradient_boosting.joblib`, prints MAE, error in my use case, disruption error, share off by > 3 min and the
+90% upper bound's late rate, and confirms they match `results/metrics.json`. Ridge regression and the historical
+median need the training data, so they are reproduced by the full pipeline below.
+
+## Reproduce every number and figure from raw data
 
 Tested with Python 3.13; needs about 1 GB of disk. No API keys are needed: both data sources are public.
 
@@ -26,7 +41,8 @@ python -m src.weather           # hourly Boston weather (used only in the ablati
 python -m src.features          # one example per minute, 06:00-00:29 -> data/samples.parquet (730,404 rows)
 python -m src.train_eval        # model selection on validation, final test scoring
 python -m src.alert             # pre-registered disruption-classifier attempt
-python -m pytest -q             # 13 tests: leakage guarantee + CLI error handling
+python -m src.export_test_set   # writes eval/test_set.parquet for the quick check
+python -m pytest -q             # 14 tests: leakage guarantee, CLI error handling, published scores
 ```
 
 Outputs:
@@ -34,7 +50,8 @@ Outputs:
 - `results/metrics.json` and `docs/data/results.js`: every number and chart on the webpage. The page renders from `results.js`, so re-running updates it.
 - `results/alert.json` and `docs/data/alert.js`: the disruption-classifier attempt.
 - `results/test_predictions.csv.gz`: every test-minute prediction from every method.
-- `models/gradient_boosting.joblib`: the final model (not committed; recreated by `src.train_eval`).
+- `models/gradient_boosting.joblib`: the final model (committed; recreated by `src.train_eval`).
+- `eval/test_set.parquet`: the held-out test quarter (committed; recreated by `src.export_test_set`).
 
 Random seeds are fixed. Tiny differences in the last decimal may appear across scikit-learn versions; the versions used are pinned in `requirements.txt`.
 
@@ -66,8 +83,12 @@ src/features.py    causal per-minute features and labels
 src/train_eval.py  baselines, model search, calibration, test evaluation, page data
 src/alert.py       pre-registered disruption classifier
 src/predict.py     replay CLI with input validation
+src/evaluate.py    re-score the committed model on the committed test set
+src/export_test_set.py  write eval/test_set.parquet
 src/feasibility.py early feasibility check on the trip table
-tests/             leakage and error-handling tests
+tests/             leakage, error-handling and published-score tests
+eval/              held-out test set
+models/            trained model
 docs/              the webpage (GitHub Pages)
 ```
 

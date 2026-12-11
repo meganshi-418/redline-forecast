@@ -211,7 +211,7 @@ with a clear message and exit code 2. Times after midnight are mapped to the pre
 <li>The downloader retries failed requests, reports days MBTA never published, and continues past individual failures, listing them at the end.</li>
 <li>The pipeline tolerates missing records: trains lost from tracking for more than an hour are ignored, missing feature values are handled natively
 by the model, and days without service are skipped and listed.</li>
-<li>13 automated tests cover the leakage guarantee and the CLI's error handling.</li>
+<li>14 automated tests cover the leakage guarantee, the CLI's error handling, and that the committed model re-scores to the published test numbers.</li>
 </ul>
 
 <h2 id="limits">9. Limitations</h2>
@@ -227,7 +227,9 @@ I have not tested it against MBTA's own live predictions, which are the real-wor
 <h2 id="repro">10. Code and reproducibility</h2>
 <p>Code, tests and instructions: <a href="https://github.com/meganshi-418/redline-forecast">github.com/meganshi-418/redline-forecast</a>.
 <code>python -m src.download</code> → <code>src.trips</code> → <code>src.features</code> → <code>src.train_eval</code> → <code>src.alert</code>
-regenerates every number and chart on this page. Seeds are fixed.</p>
+regenerates every number and chart on this page. Seeds are fixed.
+For a quick check without downloading anything, the held-out test set and the trained model are in the repository:
+<code>python -m src.evaluate</code> re-scores them and confirms the test numbers above.</p>
 <p class="note">Built with an AI coding agent (Claude Code). I made the decisions: the problem, the trip, the 5-minute lead, how disruptions are treated,
 and the success bar for the alert attempt. I checked the results; see the reflection report.</p>
 
