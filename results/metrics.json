@@ -1,0 +1,553 @@
+{
+  "splits": {
+    "train": [
+      "2025-01-01",
+      "2026-05-31",
+      491,
+      543975
+    ],
+    "validation": [
+      "2026-06-01",
+      "2026-08-31",
+      78,
+      86580
+    ],
+    "test": [
+      "2026-09-01",
+      "2026-11-30",
+      90,
+      99849
+    ]
+  },
+  "validation_search": {
+    "Ridge regression": [
+      {
+        "params": {
+          "alpha": 1000
+        },
+        "val_MAE_min": 2.328314235791845,
+        "fit_s": 1.3
+      },
+      {
+        "params": {
+          "alpha": 10
+        },
+        "val_MAE_min": 2.3290764042740255,
+        "fit_s": 1.3
+      },
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "val_MAE_min": 2.3293241154651363,
+        "fit_s": 1.9
+      }
+    ],
+    "Gradient boosting": [
+      {
+        "params": {
+          "loss": "absolute_error",
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 127,
+          "max_iter": 600,
+          "min_samples_leaf": 100,
+          "l2_regularization": 1.0
+        },
+        "val_MAE_min": 2.01879328354199,
+        "fit_s": 25.5
+      },
+      {
+        "params": {
+          "loss": "absolute_error",
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 31,
+          "max_iter": 600,
+          "min_samples_leaf": 100,
+          "l2_regularization": 1.0
+        },
+        "val_MAE_min": 2.0255960630213807,
+        "fit_s": 17.2
+      },
+      {
+        "params": {
+          "loss": "absolute_error",
+          "learning_rate": 0.15,
+          "max_leaf_nodes": 127,
+          "max_iter": 600,
+          "min_samples_leaf": 100,
+          "l2_regularization": 1.0
+        },
+        "val_MAE_min": 2.028796349356268,
+        "fit_s": 7.8
+      },
+      {
+        "params": {
+          "loss": "absolute_error",
+          "learning_rate": 0.15,
+          "max_leaf_nodes": 31,
+          "max_iter": 600,
+          "min_samples_leaf": 100,
+          "l2_regularization": 1.0
+        },
+        "val_MAE_min": 2.029658147259003,
+        "fit_s": 6.8
+      },
+      {
+        "params": {
+          "loss": "squared_error",
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 127,
+          "max_iter": 600,
+          "min_samples_leaf": 100,
+          "l2_regularization": 1.0
+        },
+        "val_MAE_min": 2.1581642349625816,
+        "fit_s": 14.4
+      },
+      {
+        "params": {
+          "loss": "squared_error",
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 31,
+          "max_iter": 600,
+          "min_samples_leaf": 100,
+          "l2_regularization": 1.0
+        },
+        "val_MAE_min": 2.1626445501394946,
+        "fit_s": 6.8
+      },
+      {
+        "params": {
+          "loss": "squared_error",
+          "learning_rate": 0.15,
+          "max_leaf_nodes": 31,
+          "max_iter": 600,
+          "min_samples_leaf": 100,
+          "l2_regularization": 1.0
+        },
+        "val_MAE_min": 2.190062239127188,
+        "fit_s": 4.7
+      },
+      {
+        "params": {
+          "loss": "squared_error",
+          "learning_rate": 0.15,
+          "max_leaf_nodes": 127,
+          "max_iter": 600,
+          "min_samples_leaf": 100,
+          "l2_regularization": 1.0
+        },
+        "val_MAE_min": 2.2317369618507885,
+        "fit_s": 9.9
+      }
+    ]
+  },
+  "validation_feature_sets": [
+    {
+      "feature_set": "Calendar + real-time (chosen)",
+      "val_MAE_min": 2.01879328354199
+    },
+    {
+      "feature_set": "+ weather",
+      "val_MAE_min": 2.0232869739856802
+    },
+    {
+      "feature_set": "Calendar + weather only (no real-time)",
+      "val_MAE_min": 2.7794110972243073
+    }
+  ],
+  "chosen": {
+    "Ridge regression": {
+      "alpha": 1000
+    },
+    "Gradient boosting": {
+      "loss": "absolute_error",
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 127,
+      "max_iter": 600,
+      "min_samples_leaf": 100,
+      "l2_regularization": 1.0
+    }
+  },
+  "baseline_validation": {
+    "rule_half_headway": 2.742975667975668,
+    "rule_countdown": 2.395061985061985
+  },
+  "upper_bound_calibration": {
+    "model_shift_s": 34.27594005327801,
+    "rule_buffer_s": 268.0
+  },
+  "test": {
+    "Half the scheduled headway": {
+      "kind": "baseline",
+      "all": {
+        "MAE_min": 2.7176503186478245,
+        "median_AE_min": 1.8333333333333333,
+        "pct_off_by_3min": 26.86156095704514,
+        "bias_min": -1.3343231613069066
+      },
+      "normal": {
+        "MAE_min": 2.4196027065007364,
+        "median_AE_min": 1.8,
+        "pct_off_by_3min": 25.992135879038468,
+        "bias_min": -1.0198314010836813
+      },
+      "disruption": {
+        "MAE_min": 27.790238704177323,
+        "median_AE_min": 17.8,
+        "pct_off_by_3min": 100.0,
+        "bias_min": -27.790238704177323
+      },
+      "your_use_case": {
+        "MAE_min": 2.8738671468163606,
+        "median_AE_min": 2.0,
+        "pct_off_by_3min": 29.546858726544155,
+        "bias_min": -1.2806627948713423
+      },
+      "by_segment": {
+        "weekday daytime": 2.5128001543209875,
+        "weekday evening (18:00-00:30)": 3.03964245014245,
+        "weekend / holiday": 2.757197710206823
+      }
+    },
+    "Historical median": {
+      "kind": "baseline",
+      "all": {
+        "MAE_min": 2.70108196710366,
+        "median_AE_min": 1.9833333333333334,
+        "pct_off_by_3min": 27.961221444381017,
+        "bias_min": -0.758196710365986
+      },
+      "normal": {
+        "MAE_min": 2.40913579120894,
+        "median_AE_min": 1.9666666666666666,
+        "pct_off_by_3min": 27.10486845838907,
+        "bias_min": -0.44315470158228276
+      },
+      "disruption": {
+        "MAE_min": 27.260400682011937,
+        "median_AE_min": 17.183333333333334,
+        "pct_off_by_3min": 100.0,
+        "bias_min": -27.260400682011937
+      },
+      "your_use_case": {
+        "MAE_min": 2.8659664483633134,
+        "median_AE_min": 2.1333333333333333,
+        "pct_off_by_3min": 31.587494924888347,
+        "bias_min": -0.8029729856955403
+      },
+      "by_segment": {
+        "weekday daytime": 2.484865740740741,
+        "weekday evening (18:00-00:30)": 3.029685185185185,
+        "weekend / holiday": 2.750744383289723
+      }
+    },
+    "Countdown rule": {
+      "kind": "baseline",
+      "all": {
+        "MAE_min": 2.370837965327645,
+        "median_AE_min": 1.2666666666666666,
+        "pct_off_by_3min": 21.087842642390008,
+        "bias_min": -0.840879060715013
+      },
+      "normal": {
+        "MAE_min": 2.0943224965205993,
+        "median_AE_min": 1.25,
+        "pct_off_by_3min": 20.19031983461024,
+        "bias_min": -0.5466553839501669
+      },
+      "disruption": {
+        "MAE_min": 25.63208297811878,
+        "median_AE_min": 16.483333333333334,
+        "pct_off_by_3min": 96.58994032395567,
+        "bias_min": -25.591787439613526
+      },
+      "your_use_case": {
+        "MAE_min": 2.4796115847881985,
+        "median_AE_min": 1.3333333333333333,
+        "pct_off_by_3min": 20.538756200462498,
+        "bias_min": -0.7812779866664313
+      },
+      "by_segment": {
+        "weekday daytime": 2.22820100308642,
+        "weekday evening (18:00-00:30)": 2.6588824786324787,
+        "weekend / holiday": 2.3534442138610685
+      }
+    },
+    "Ridge regression": {
+      "kind": "ml",
+      "all": {
+        "MAE_min": 2.2517978269463574,
+        "median_AE_min": 1.4762930218091772,
+        "pct_off_by_3min": 19.879017316147383,
+        "bias_min": -0.18461356161474987
+      },
+      "normal": {
+        "MAE_min": 2.0193963600756732,
+        "median_AE_min": 1.4574941624109485,
+        "pct_off_by_3min": 18.945842960801006,
+        "bias_min": 0.06803886787629075
+      },
+      "disruption": {
+        "MAE_min": 21.802051147433648,
+        "median_AE_min": 14.2726232526484,
+        "pct_off_by_3min": 98.38022165387895,
+        "bias_min": -21.438433793889192
+      },
+      "your_use_case": {
+        "MAE_min": 2.383267782940566,
+        "median_AE_min": 1.556560414559427,
+        "pct_off_by_3min": 20.37105685890307,
+        "bias_min": -0.2530480938179168
+      },
+      "by_segment": {
+        "weekday daytime": 2.0793987172908954,
+        "weekday evening (18:00-00:30)": 2.576038180527732,
+        "weekend / holiday": 2.247599723644356
+      }
+    },
+    "Gradient boosting": {
+      "kind": "ml",
+      "all": {
+        "MAE_min": 1.9922670560053195,
+        "median_AE_min": 1.0897607062452266,
+        "pct_off_by_3min": 17.082795020480926,
+        "bias_min": -0.5145469951033615
+      },
+      "normal": {
+        "MAE_min": 1.7460978301132664,
+        "median_AE_min": 1.0743237188235408,
+        "pct_off_by_3min": 16.116380882889455,
+        "bias_min": -0.2649061101414603
+      },
+      "disruption": {
+        "MAE_min": 22.7007022939629,
+        "median_AE_min": 14.49904108194342,
+        "pct_off_by_3min": 98.38022165387895,
+        "bias_min": -21.51502778325389
+      },
+      "your_use_case": {
+        "MAE_min": 2.066111473084054,
+        "median_AE_min": 1.0733445201230702,
+        "pct_off_by_3min": 17.271266924394077,
+        "bias_min": -0.596388846430062
+      },
+      "by_segment": {
+        "weekday daytime": 1.8954334360263103,
+        "weekday evening (18:00-00:30)": 2.268085640104756,
+        "weekend / holiday": 1.9239659797373532
+      }
+    }
+  },
+  "upper_bound": {
+    "Gradient boosting (90% quantile, calibrated)": {
+      "late_pct": 9.922983705395147,
+      "late_pct_your_use_case": 9.933096788998922,
+      "late_pct_disruption": 85.42199488491049,
+      "mean_slack_min": 3.541517759476199,
+      "mean_upper_min": 11.673797964837444
+    },
+    "Countdown rule + fixed buffer": {
+      "late_pct": 10.370659696141173,
+      "late_pct_your_use_case": 10.868682589277833,
+      "late_pct_disruption": 94.62915601023018,
+      "mean_slack_min": 4.657631982777244,
+      "mean_upper_min": 12.520053781209628
+    }
+  },
+  "disruption_alert": {
+    "Countdown rule": {
+      "avg_precision": 0.043729772858497336,
+      "precision_at_20min": 0.22,
+      "recall_at_20min": 0.03751065643648764
+    },
+    "Gradient boosting": {
+      "avg_precision": 0.171123519107415,
+      "precision_at_20min": 0.7333333333333333,
+      "recall_at_20min": 0.0937766410912191
+    },
+    "base_rate": 0.01174773908601989
+  },
+  "importance": [
+    {
+      "feature": "next1_rem",
+      "mae_increase_min": 0.4820355643339968
+    },
+    {
+      "feature": "next1_eta",
+      "mae_increase_min": 0.28650121692990566
+    },
+    {
+      "feature": "n_trunk",
+      "mae_increase_min": 0.11807308704403939
+    },
+    {
+      "feature": "next1_age",
+      "mae_increase_min": 0.07909669356466374
+    },
+    {
+      "feature": "minute",
+      "mae_increase_min": 0.05065659651813922
+    },
+    {
+      "feature": "since_last_dtx",
+      "mae_increase_min": 0.042193929307235103
+    },
+    {
+      "feature": "max_age_upstream",
+      "mae_increase_min": 0.03421776712397199
+    },
+    {
+      "feature": "next2_eta",
+      "mae_increase_min": 0.026847377096852813
+    },
+    {
+      "feature": "recent_ride",
+      "mae_increase_min": 0.021469386783179247
+    },
+    {
+      "feature": "n_before_me",
+      "mae_increase_min": 0.021258872030448194
+    },
+    {
+      "feature": "next2_rem",
+      "mae_increase_min": 0.020898626246919207
+    },
+    {
+      "feature": "sched_hw",
+      "mae_increase_min": 0.01934121750871943
+    },
+    {
+      "feature": "rule_countdown",
+      "mae_increase_min": 0.01633310873764352
+    },
+    {
+      "feature": "next3_eta",
+      "mae_increase_min": 0.014436882086135147
+    },
+    {
+      "feature": "day_type",
+      "mae_increase_min": 0.005180414778812548
+    },
+    {
+      "feature": "dow",
+      "mae_increase_min": 0.00445949994950957
+    },
+    {
+      "feature": "next2_age",
+      "mae_increase_min": 0.00400636957031624
+    },
+    {
+      "feature": "max_age_between",
+      "mae_increase_min": 0.003465214127455675
+    },
+    {
+      "feature": "n_between",
+      "mae_increase_min": 0.003445632110123616
+    },
+    {
+      "feature": "kendall_arr_30m",
+      "mae_increase_min": 0.0032651755570725525
+    },
+    {
+      "feature": "dtx_dep_30m",
+      "mae_increase_min": 0.0030916681192927342
+    },
+    {
+      "feature": "hw1",
+      "mae_increase_min": 0.0020997451521947617
+    },
+    {
+      "feature": "month",
+      "mae_increase_min": 0.0018071045792299382
+    },
+    {
+      "feature": "hw2",
+      "mae_increase_min": 0.0007600025907690464
+    },
+    {
+      "feature": "n_upstream",
+      "mae_increase_min": 0.0005712785293000246
+    },
+    {
+      "feature": "next3_age",
+      "mae_increase_min": 0.0004722377276421083
+    },
+    {
+      "feature": "next3_rem",
+      "mae_increase_min": 0.0003027321905466667
+    },
+    {
+      "feature": "since_last_kendall",
+      "mae_increase_min": 3.667824712331304e-05
+    },
+    {
+      "feature": "holiday",
+      "mae_increase_min": -5.823021667070962e-05
+    },
+    {
+      "feature": "hw3",
+      "mae_increase_min": -0.0013689412078676355
+    }
+  ],
+  "ablation": [
+    {
+      "feature_set": "Calendar + real-time (chosen)",
+      "val_MAE_min": 2.01879328354199,
+      "test_MAE_min": 1.9922670560053197
+    },
+    {
+      "feature_set": "+ weather",
+      "val_MAE_min": 2.0232869739856802,
+      "test_MAE_min": 1.9899680452042172
+    },
+    {
+      "feature_set": "Calendar + weather only (no real-time)",
+      "val_MAE_min": 2.7794110972243073,
+      "test_MAE_min": 2.7086841748702186
+    }
+  ],
+  "sample_evening_date": "2026-11-28",
+  "worst_days": [
+    {
+      "date": "2026-09-25",
+      "mae_ml": 13.73,
+      "dis_min": 181
+    },
+    {
+      "date": "2026-11-12",
+      "mae_ml": 4.24,
+      "dis_min": 105
+    },
+    {
+      "date": "2026-11-22",
+      "mae_ml": 3.11,
+      "dis_min": 29
+    },
+    {
+      "date": "2026-11-21",
+      "mae_ml": 3.02,
+      "dis_min": 18
+    },
+    {
+      "date": "2026-10-14",
+      "mae_ml": 3.0,
+      "dis_min": 17
+    },
+    {
+      "date": "2026-11-20",
+      "mae_ml": 2.92,
+      "dis_min": 14
+    },
+    {
+      "date": "2026-09-19",
+      "mae_ml": 2.89,
+      "dis_min": 84
+    },
+    {
+      "date": "2026-11-01",
+      "mae_ml": 2.72,
+      "dis_min": 57
+    }
+  ]
+}

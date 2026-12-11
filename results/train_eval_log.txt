@@ -1,0 +1,46 @@
+{'train': ['2025-01-01', '2026-05-31', 491, 543975], 'validation': ['2026-06-01', '2026-08-31', 78, 86580], 'test': ['2026-09-01', '2026-11-30', 90, 99849]}
+  Ridge regression {'alpha': 0.1} -> val MAE 2.329 (1.9s)
+  Ridge regression {'alpha': 10} -> val MAE 2.329 (1.3s)
+  Ridge regression {'alpha': 1000} -> val MAE 2.328 (1.3s)
+  Gradient boosting {'loss': 'absolute_error', 'learning_rate': 0.05, 'max_leaf_nodes': 31, 'max_iter': 600, 'min_samples_leaf': 100, 'l2_regularization': 1.0} -> val MAE 2.026 (17.2s)
+  Gradient boosting {'loss': 'absolute_error', 'learning_rate': 0.05, 'max_leaf_nodes': 127, 'max_iter': 600, 'min_samples_leaf': 100, 'l2_regularization': 1.0} -> val MAE 2.019 (25.5s)
+  Gradient boosting {'loss': 'absolute_error', 'learning_rate': 0.15, 'max_leaf_nodes': 31, 'max_iter': 600, 'min_samples_leaf': 100, 'l2_regularization': 1.0} -> val MAE 2.030 (6.8s)
+  Gradient boosting {'loss': 'absolute_error', 'learning_rate': 0.15, 'max_leaf_nodes': 127, 'max_iter': 600, 'min_samples_leaf': 100, 'l2_regularization': 1.0} -> val MAE 2.029 (7.8s)
+  Gradient boosting {'loss': 'squared_error', 'learning_rate': 0.05, 'max_leaf_nodes': 31, 'max_iter': 600, 'min_samples_leaf': 100, 'l2_regularization': 1.0} -> val MAE 2.163 (6.8s)
+  Gradient boosting {'loss': 'squared_error', 'learning_rate': 0.05, 'max_leaf_nodes': 127, 'max_iter': 600, 'min_samples_leaf': 100, 'l2_regularization': 1.0} -> val MAE 2.158 (14.4s)
+  Gradient boosting {'loss': 'squared_error', 'learning_rate': 0.15, 'max_leaf_nodes': 31, 'max_iter': 600, 'min_samples_leaf': 100, 'l2_regularization': 1.0} -> val MAE 2.190 (4.7s)
+  Gradient boosting {'loss': 'squared_error', 'learning_rate': 0.15, 'max_leaf_nodes': 127, 'max_iter': 600, 'min_samples_leaf': 100, 'l2_regularization': 1.0} -> val MAE 2.232 (9.9s)
+Half the scheduled headway   all 2.72 | normal 2.42 | disruption 27.79 | evening+weekend 2.87
+Historical median            all 2.70 | normal 2.41 | disruption 27.26 | evening+weekend 2.87
+Countdown rule               all 2.37 | normal 2.09 | disruption 25.63 | evening+weekend 2.48
+Ridge regression             all 2.25 | normal 2.02 | disruption 21.80 | evening+weekend 2.38
+Gradient boosting            all 1.99 | normal 1.75 | disruption 22.70 | evening+weekend 2.07
+{
+ "Gradient boosting (90% quantile, calibrated)": {
+  "late_pct": 9.922983705395147,
+  "late_pct_your_use_case": 9.933096788998922,
+  "late_pct_disruption": 85.42199488491049,
+  "mean_slack_min": 3.541517759476199,
+  "mean_upper_min": 11.673797964837444
+ },
+ "Countdown rule + fixed buffer": {
+  "late_pct": 10.370659696141173,
+  "late_pct_your_use_case": 10.868682589277833,
+  "late_pct_disruption": 94.62915601023018,
+  "mean_slack_min": 4.657631982777244,
+  "mean_upper_min": 12.520053781209628
+ }
+}
+{
+ "Countdown rule": {
+  "avg_precision": 0.043729772858497336,
+  "precision_at_20min": 0.22,
+  "recall_at_20min": 0.03751065643648764
+ },
+ "Gradient boosting": {
+  "avg_precision": 0.171123519107415,
+  "precision_at_20min": 0.7333333333333333,
+  "recall_at_20min": 0.0937766410912191
+ },
+ "base_rate": 0.01174773908601989
+}

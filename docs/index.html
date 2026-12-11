@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When Will I Get Back to MIT? Forecasting the Red Line from Downtown Crossing</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface: #ffffff; --surface-2: #f6f6f4; --border: #e2e2de;
+  --text: #191919; --text-2: #5c5c5c; --grid: #ececec;
+  --s1: #257de0; --s2: #f47230; --actual: #191919; --red: #da291c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface: #191919; --surface-2: #222220; --border: #34342f;
+    --text: #efefef; --text-2: #a5a5a5; --grid: #2c2c2c;
+    --s1: #338ced; --s2: #e76624; --actual: #efefef; --red: #ef5a4f;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--text);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 48px 20px 80px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
+h1 .line { color: var(--red); }
+h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+h3 { font-size: 1.05rem; margin: 28px 0 8px; }
+.lede { font-size: 1.12rem; color: var(--text-2); margin: 0 0 24px; }
+.note, figcaption { color: var(--text-2); font-size: .9rem; }
+a { color: var(--s1); }
+code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+nav { font-size: .9rem; margin: 16px 0 0; }
+nav a { margin-right: 14px; white-space: nowrap; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 28px 0; }
+.tile { background: var(--surface-2); border-radius: 10px; padding: 14px 16px; }
+.tile .v { font-size: 1.8rem; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile .l { font-size: .85rem; color: var(--text-2); margin-top: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; margin: 12px 0; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--text-2); font-weight: 600; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+tr.hl td { font-weight: 650; }
+.tag { display: inline-block; font-size: .72rem; padding: 1px 7px; border-radius: 9px; background: var(--surface-2);
+  color: var(--text-2); border: 1px solid var(--border); margin-left: 6px; font-weight: 400; }
+figure { margin: 24px 0; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--text-2); font-size: 11px; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: .85rem; color: var(--text-2); margin: 6px 0; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; border-radius: 2px;
+  background: var(--c); vertical-align: middle; margin-right: 6px; }
+.legend span.box::before { height: 10px; width: 12px; }
+.legend span.dash::before { background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 7px); }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: .8rem; line-height: 1.45; box-shadow: 0 4px 14px rgba(0,0,0,.12);
+  opacity: 0; transition: opacity .1s; white-space: nowrap; z-index: 2; color: var(--text); }
+.callout { background: var(--surface-2); border-left: 3px solid var(--s1); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 20px 0; }
+.callout.warn { border-left-color: var(--s2); }
+.scroll { overflow-x: auto; }
+.diagram { font-family: ui-monospace, Menlo, monospace; font-size: .85rem; background: var(--surface-2);
+  border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre; line-height: 1.5; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>When will I get back to MIT? Forecasting the <span class="line">Red Line</span> from Downtown Crossing</h1>
+<p class="lede">I often eat near Downtown Crossing and take the Red Line back to Kendall/MIT. This project predicts,
+five minutes before I reach the platform, how long the trip will take, and asks whether machine learning beats
+the simple rules behind a transit countdown clock.</p>
+<nav>
+  <a href="#problem">Problem</a><a href="#data">Data</a><a href="#leak">Leakage checks</a><a href="#model">Model</a>
+  <a href="#eval">Evaluation</a><a href="#results">Results</a><a href="#failures">Where it fails</a>
+  <a href="#robust">Error handling</a><a href="#limits">Limitations</a><a href="#repro">Reproduce</a>
+</nav>
+
+<div class="tiles" id="tiles"></div>
+
+<h2 id="problem">1. The problem</h2>
+<p><b>User:</b> me. I leave a restaurant near Downtown Crossing (DTX), usually in the evening or on a weekend, and walk about
+five minutes to the northbound Red Line platform. I want to know <em>when I will arrive at Kendall/MIT</em>, and how late it could realistically be.</p>
+<div class="diagram">  now (t)           t + 5 min                         arrival
+  check phone ─walk─▶ on DTX platform ──wait──▶ train leaves ──ride (3 stops)──▶ Kendall/MIT
+                     └──────────── predicted: total time from t + 5 min ────────────┘</div>
+<p><b>Input:</b> what is observable at time <em>t</em>: where each northbound train currently is (Braintree/Ashmont branches,
+JFK, Andrew, Broadway, South Station), how long each has been at its current position, the recent gaps between trains at DTX,
+whether trains that left DTX have actually reached Kendall, the time of day, the day type, and the scheduled headway.
+<b>Output:</b> the predicted minutes from reaching the platform to arriving at Kendall, plus a "90% of the time it will be no longer than" upper bound.</p>
+<p><b>Can it be done without AI?</b> Partly, and that is the real question here. Subway trains run on <em>headways</em>, not a timetable,
+so "late" has to be defined against something. The natural non-AI answer is a <b>countdown rule</b>: see where the next train is and add the
+typical travel time from there. Station countdown signs work on roughly this principle. It breaks down when trains bunch, dwell
+times vary at Park Street, the two southern branches merge unevenly at JFK, or the line is disrupted. ML can learn those patterns from two years of
+train movements. A feasibility check before building anything confirmed there was room: for a one-stop trip (Central → Kendall),
+the countdown rule was already within about 0.9 minutes, so ML had nothing to add. For DTX → Kendall with a 5-minute lead it was about 2.4 minutes.
+That is why this trip and horizon were chosen.</p>
+
+<h2 id="data">2. Data</h2>
+<table>
+<tr><th>Source</th><th>What</th><th>Use</th></tr>
+<tr><td><a href="https://performancedata.mbta.com/">MBTA LAMP subway performance data</a> (<a href="https://www.mbta.com/developers/historical-performance-data">about</a>)</td>
+<td>Every arrival and departure of every Red Line train, one file per service day. Jan 2025 – Nov 2026: 698 days published
+(2026-01-06 is missing upstream).</td><td>Train positions (features) and actual trip times (labels)</td></tr>
+<tr><td><a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo historical weather</a></td><td>Hourly Boston weather</td>
+<td>Tested as features. Dropped, because validation showed no benefit (see below).</td></tr>
+<tr><td>US federal holiday calendar</td><td>Holiday dates</td><td>Day type (MBTA runs Sunday service on most holidays)</td></tr>
+</table>
+<h3>From raw events to labeled examples</h3>
+<ul>
+<li><b>One example per minute</b>, 06:00–00:29, of every usable service day: 730,404 examples. Each label is the real time from <em>t</em>+5 min until the
+first train that leaves DTX after that moment <em>and actually reaches Kendall</em> arrives there. 123,897 trains made the DTX → Kendall run.</li>
+<li><b>39 days excluded:</b> 16 planned shutdowns (July 2025 weekends; 21–30 July 2026), when no northbound trains ran through DTX, and 23 days
+where MBTA's file is empty or lacks these stations.</li>
+<li><b>Ghost records:</b> about 70,000 "trips" consist of a single record at the Braintree terminal. They look like layover artifacts rather than
+trains in service. A train counts as visible only after it has at least two recorded events.</li>
+<li><b>Long gaps are real.</b> Some days show 1–2 hour gaps at DTX. Before trusting them I checked whether trains were simply missing from the
+log. Only 0.4% of trips that ran the segment lack a DTX or Kendall record. In the longest gaps, northbound trains stopped at Park Street or Charles
+and none reached Kendall. On 29 April 2025, nothing reached Kendall for about 1 h 40 min. These are kept as <b>disruptions</b>, defined as an actual
+wait longer than both 2× the scheduled headway and 15 minutes. They are reported separately, because one 80-minute wait would otherwise dominate the averages.</li>
+</ul>
+<h3>Splits: strictly by date</h3>
+<table id="splits"></table>
+<p class="note">Neighbouring minutes are nearly identical examples, so a random split would leak. Every choice (model type, hyper-parameters, feature set,
+interval calibration, the disruption-alert attempt) was made on validation. The test quarter was used for final scoring after re-fitting on train + validation.</p>
+
+<h2 id="leak">3. Two leakage bugs found and fixed</h2>
+<p>A real-time model is only honest if every feature uses information available at time <em>t</em>. Two subtle violations were found during development:</p>
+<ol>
+<li><b>"Which trains will reach Kendall" is future knowledge.</b> The first version took train positions only from trips that later arrived at Kendall.
+During a disruption, trains that turned back at Park Street were therefore invisible, as if the model knew they would not make it.
+Fix: positions come from <em>all</em> northbound trains, and only the labels use the trains that actually arrived.</li>
+<li><b>Filtering ghost records used the whole day.</b> "Has at least 2 records" was first counted over the entire day, so a train that had just left its terminal
+was known to be real before that was knowable. Fix: count only records up to time <em>t</em>.</li>
+</ol>
+<p>An automated test (<code>tests/test_no_leakage.py</code>) now erases every event after a cut-off time and requires every feature before the cut-off to be
+<b>identical</b>. I checked that the test has teeth: putting the second bug back makes all three of its cases fail.</p>
+
+<h2 id="model">4. Model choice</h2>
+<table>
+<tr><th>Model</th><th>Why consider it</th><th>Trade-offs</th></tr>
+<tr><td><b>Gradient-boosted trees</b><span class="tag">chosen</span><br><span class="note">scikit-learn HistGradientBoosting, absolute-error loss</span></td>
+<td>Learns interactions such as "the next train is at Andrew <em>and</em> hasn't moved for 4 minutes <em>and</em> it is 11 pm". Handles missing values
+(e.g. no third train visible) natively. Absolute-error loss targets the median, which matches the MAE metric and is robust to rare 80-minute waits.</td>
+<td>Less interpretable. Predicting the median makes it reluctant to forecast long disruptions (see failures).</td></tr>
+<tr><td>Ridge regression</td><td>Simple, fast, interpretable.</td><td>Cannot represent interactions without hand-built terms. It beat the countdown rule only slightly.</td></tr>
+<tr><td>Squared-error boosting</td><td>Same trees, mean-targeting loss.</td><td>Worse on validation (best 2.16 vs 2.02 min MAE): chasing rare long waits hurts typical minutes.</td></tr>
+</table>
+<p>Hyper-parameters (grid of 8 boosting and 3 Ridge settings) were chosen by validation MAE: <span id="hp"></span>.
+Weather was tested as a feature group and removed because it did not help on validation:</p>
+<table id="fs"></table>
+<p>The "90% upper bound" comes from a second boosting model trained for the 90th percentile. It is then shifted on the validation set so that exactly 90% of
+validation minutes fall below it (split-conformal calibration). The non-AI comparison gets the same treatment: countdown rule + a fixed buffer, calibrated on validation.</p>
+
+<h2 id="eval">5. Evaluation</h2>
+<ul>
+<li><b>MAE</b> (minutes): "how far off is the estimate, typically". It was the selection criterion.</li>
+<li><b>Share of estimates off by more than 3 minutes</b>: the misses I would actually notice.</li>
+<li><b>Late rate when trusting the 90% upper bound</b>: if I leave based on the upper bound, how often am I late? It should be ≈10%. The
+<b>average upper bound</b> is the cost: a bound that is always "60 minutes" is never late but useless.</li>
+<li><b>Disruption warning</b>: precision (when it warns, is it a real disruption?) and recall (what share of disruption minutes does it catch?).</li>
+</ul>
+<p>Results are broken down by <b>my use case</b> (weekday evenings 18:00–00:30 plus weekends and holidays), by normal vs disruption minutes,
+and against three non-AI baselines: half the scheduled headway + typical ride, the historical median for that hour and day type, and the countdown rule.</p>
+
+<h2 id="results">6. Results (test: Sep–Nov 2026, 90 days)</h2>
+<figure>
+  <div class="legend" id="lg-bars"></div>
+  <div class="chart" id="c-bars"></div>
+  <figcaption>Mean absolute error in minutes; lower is better. The typical total trip time in the test period is 7.9 minutes (median), with 13.2 minutes at the 90th percentile.</figcaption>
+</figure>
+<div class="scroll"><table id="metrics"></table></div>
+<p id="headline"></p>
+
+<h3>Can I trust the upper bound?</h3>
+<div class="scroll"><table id="upper"></table></div>
+<p id="upper-text"></p>
+
+<h3>One evening, minute by minute</h3>
+<figure>
+  <div class="legend" id="lg-eve"></div>
+  <div class="chart" id="c-eve"></div>
+  <figcaption id="eve-cap"></figcaption>
+</figure>
+
+<h3>What the model relies on</h3>
+<figure>
+  <div class="chart" id="c-imp"></div>
+  <figcaption>Permutation importance on 40,000 test minutes: how much MAE rises when a feature is shuffled. The position and expected arrival of the next
+  train dominate, followed by how many trains are on the trunk (Andrew–South Station) and how long the next train has been stationary.</figcaption>
+</figure>
+<div class="scroll"><table id="ablation"></table></div>
+<p class="note">Ablation: without real-time train positions (calendar + weather only), the model is no better than the simplest rule. The value comes from reading the live state of the line.</p>
+
+<h2 id="failures">7. Where it still fails</h2>
+<div class="callout warn" id="disrupt-text"></div>
+<h3>One pre-registered attempt to fix it, which failed</h3>
+<p>Before running it, I fixed one method and a success bar: a separate classifier estimating "is the line disrupted right now?", with the threshold set on validation.
+It counts as useful only if it catches ≥25% of disruption minutes while ≥50% of its warnings are real. The decision is made on validation only.</p>
+<div class="scroll"><table id="alert"></table></div>
+<p id="alert-text"></p>
+<h3>Worst test days</h3>
+<div class="scroll"><table id="worst"></table></div>
+<p class="note">Every one of the worst days had disruption minutes; 25 September 2026 had 181.</p>
+
+<h2 id="robust">8. Error handling and unexpected input</h2>
+<ul>
+<li><code>python -m src.predict 2026-11-28 21:15</code> replays the forecaster at any past moment, using only events recorded up to then, and prints
+the actual outcome for comparison. It rejects malformed dates or times, times outside 06:00–00:29, dates without data, and shutdown days
+with a clear message and exit code 2. Times after midnight are mapped to the previous service day, as MBTA does.</li>
+<li>The downloader retries failed requests, reports days MBTA never published, and continues past individual failures, listing them at the end.</li>
+<li>The pipeline tolerates missing records: trains lost from tracking for more than an hour are ignored, missing feature values are handled natively
+by the model, and days without service are skipped and listed.</li>
+<li>13 automated tests cover the leakage guarantee and the CLI's error handling.</li>
+</ul>
+
+<h2 id="limits">9. Limitations</h2>
+<ul>
+<li><b>Replay, not live.</b> The model is tested on archived data. A live version would read the same quantities from the MBTA V3 real-time API.
+I have not tested it against MBTA's own live predictions, which are the real-world competitor, because those predictions are not archived in this dataset.</li>
+<li><b>Platform arrival is assumed exactly 5 minutes later.</b> Walking-time variability and the time to reach the platform are not modelled.</li>
+<li><b>One trip, one direction,</b> and a single three-month test window (autumn). Winter storms are only covered by training data.</li>
+<li><b>Disruptions</b>: the model is not reliable during them (above). Its upper bound is valid in normal operation only.</li>
+<li><b>The line changes.</b> New trains, schedule changes and track work mean the model would need regular re-training.</li>
+</ul>
+
+<h2 id="repro">10. Code and reproducibility</h2>
+<p>Code, tests and instructions: <a href="https://github.com/meganshi-418/redline-forecast">github.com/meganshi-418/redline-forecast</a>.
+<code>python -m src.download</code> → <code>src.trips</code> → <code>src.features</code> → <code>src.train_eval</code> → <code>src.alert</code>
+regenerates every number and chart on this page. Seeds are fixed.</p>
+<p class="note">Built with an AI coding agent (Claude Code). I made the decisions: the problem, the trip, the 5-minute lead, how disruptions are treated,
+and the success bar for the alert attempt. I checked the results; see the reflection report.</p>
+
+</main>
+<div class="tip" id="tip"></div>
+<script src="data/results.js"></script>
+<script src="data/alert.js"></script>
+<script>
+(() => {
+const R = window.RESULTS, A = window.ALERT, MAIN = "Gradient boosting", RULE = "Countdown rule";
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 0) => Number(x).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const tip = $("tip");
+function showTip(html, evt) { tip.innerHTML = html; tip.style.opacity = 1; const tw = tip.offsetWidth;
+  let x = evt.clientX + 14; if (x + tw > window.innerWidth - 8) x = evt.clientX - tw - 14;
+  tip.style.left = (x + window.scrollX) + "px"; tip.style.top = (evt.clientY + window.scrollY + 12) + "px"; }
+const hideTip = () => tip.style.opacity = 0;
+const legend = (id, items) => $(id).innerHTML = items.map(([n, c, cls]) => `<span class="${cls || ""}" style="--c:${c}">${n}</span>`).join("");
+const T = R.test, methods = Object.keys(T);
+const pct = (a, b) => (1 - a / b) * 100;
+const uc = m => T[m].your_use_case.MAE_min;
+const clock = m => { const h = Math.floor(m / 60) % 24, mm = m % 60; return `${String(h).padStart(2, "0")}:${String(mm).padStart(2, "0")}`; };
+const UB = R.upper_bound, ubM = UB["Gradient boosting (90% quantile, calibrated)"], ubR = UB["Countdown rule + fixed buffer"];
+
+$("tiles").innerHTML = [
+  [fmt(uc(MAIN), 2) + " min", "typical error, ML model (my evenings & weekends)"],
+  [fmt(uc(RULE), 2) + " min", "same for the best non-AI rule (countdown)"],
+  [fmt(pct(uc(MAIN), uc(RULE))) + "%", "lower error with ML"],
+  [fmt(ubM.late_pct, 1) + "%", "late when trusting the 90% upper bound (target 10%)"],
+].map(([v, l]) => `<div class="tile"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+const sp = R.splits;
+$("splits").innerHTML = "<tr><th>Split</th><th>Service dates</th><th class='n'>Days</th><th class='n'>Examples</th><th>Used for</th></tr>" +
+  [["Train", sp.train, "fitting"], ["Validation", sp.validation, "all choices + calibration"], ["Test", sp.test, "final scoring"]]
+  .map(([n, s, u]) => `<tr><td>${n}</td><td>${s[0]} → ${s[1]}</td><td class="n">${s[2]}</td><td class="n">${fmt(s[3])}</td><td>${u}</td></tr>`).join("");
+const ch = R.chosen[MAIN];
+$("hp").textContent = `${ch.loss.replace("_", " ")} loss, learning rate ${ch.learning_rate}, ${ch.max_leaf_nodes} leaves, ${ch.max_iter} trees`;
+$("fs").innerHTML = "<tr><th>Feature set (gradient boosting)</th><th class='n'>Validation MAE (min)</th></tr>" +
+  R.validation_feature_sets.map(r => `<tr class="${r.feature_set.includes("chosen") ? "hl" : ""}"><td>${r.feature_set}</td><td class="n">${fmt(r.val_MAE_min, 3)}</td></tr>`).join("");
+
+$("metrics").innerHTML = `<tr><th>Method</th><th class="n">MAE: all</th><th class="n">MAE: my use case</th><th class="n">MAE: normal minutes</th>
+  <th class="n">Median error</th><th class="n">Off by &gt;3 min</th><th class="n">MAE: disruptions</th></tr>` +
+  methods.map(m => `<tr class="${m === MAIN ? "hl" : ""}"><td>${m}<span class="tag">${T[m].kind === "ml" ? "ML" : "non-AI"}</span></td>
+  <td class="n">${fmt(T[m].all.MAE_min, 2)}</td><td class="n">${fmt(uc(m), 2)}</td><td class="n">${fmt(T[m].normal.MAE_min, 2)}</td>
+  <td class="n">${fmt(T[m].all.median_AE_min, 2)}</td><td class="n">${fmt(T[m].all.pct_off_by_3min, 1)}%</td>
+  <td class="n">${fmt(T[m].disruption.MAE_min, 1)}</td></tr>`).join("");
+$("headline").innerHTML = `<b>Does ML beat the non-AI approach?</b> Yes, moderately. In my use case its error is ${fmt(uc(MAIN), 2)} min versus
+  ${fmt(uc(RULE), 2)} for the countdown rule (${fmt(pct(uc(MAIN), uc(RULE)))}% lower), and it is off by more than 3 minutes ${fmt(T[MAIN].all.pct_off_by_3min, 0)}% of the time
+  versus ${fmt(T[RULE].all.pct_off_by_3min, 0)}%. The gain is real but modest in absolute terms, about 0.4 minutes per trip, because the countdown rule is already a
+  strong baseline. Linear Ridge regression captures only part of the gain; the interactions matter.`;
+
+$("upper").innerHTML = "<tr><th>Upper bound</th><th class='n'>Late rate: all</th><th class='n'>Late rate: my use case</th><th class='n'>Average bound</th><th class='n'>Late rate in disruptions</th></tr>" +
+  Object.entries(UB).map(([n, u]) => `<tr class="${n.startsWith("Gradient") ? "hl" : ""}"><td>${n}</td><td class="n">${fmt(u.late_pct, 1)}%</td>
+  <td class="n">${fmt(u.late_pct_your_use_case, 1)}%</td><td class="n">${fmt(u.mean_upper_min, 1)} min</td><td class="n">${fmt(u.late_pct_disruption, 0)}%</td></tr>`).join("");
+$("upper-text").innerHTML = `Both bounds hit roughly the promised 10% late rate, but the model's bound is on average
+  <b>${fmt(ubR.mean_upper_min - ubM.mean_upper_min, 1)} minutes shorter</b>: I can leave later at the same risk. During disruptions, both bounds fail.`;
+
+const dm = T[MAIN].disruption.MAE_min, dr = T[RULE].disruption.MAE_min;
+$("disrupt-text").innerHTML = `<b>Disruptions.</b> In the ${fmt(R.disruption_alert.base_rate * 100, 1)}% of test minutes classed as disruptions, every method is far off:
+  the model averages ${fmt(dm, 1)} min of error and the countdown rule ${fmt(dr, 1)} min. Trusting the 90% upper bound leaves me late ${fmt(ubM.late_pct_disruption, 0)}% of the time there.
+  Predicting the median makes the model reluctant to forecast very long waits, and the first minutes of a disruption look like normal operation.`;
+
+const v = A.validation, t = A.test;
+$("alert").innerHTML = `<tr><th></th><th class="n">Precision</th><th class="n">Recall</th></tr>
+  <tr><td>Success bar (set in advance)</td><td class="n">≥ ${fmt(A.criterion.min_precision * 100)}%</td><td class="n">≥ ${fmt(A.criterion.target_recall * 100)}%</td></tr>
+  <tr class="hl"><td>Disruption classifier, validation</td><td class="n">${fmt(v.classifier_at_threshold.precision * 100)}%</td><td class="n">${fmt(v.classifier_at_threshold.recall * 100)}%</td></tr>
+  <tr><td>Reference: main model warns when it predicts &gt; 20 min, validation</td><td class="n">${fmt(v.regression_alert_20min.precision * 100)}%</td><td class="n">${fmt(v.regression_alert_20min.recall * 100)}%</td></tr>
+  <tr><td>Reference: same warning, test</td><td class="n">${fmt(t.regression_alert_20min.precision * 100)}%</td><td class="n">${fmt(t.regression_alert_20min.recall * 100)}%</td></tr>`;
+$("alert-text").innerHTML = `<b>Result: not adopted.</b> At 50% precision the classifier caught only ${fmt(v.classifier_at_threshold.recall * 100)}% of disruption minutes on validation,
+  below the 25% bar and barely above the main model's own warning. That warning is right most of the time (${fmt(t.regression_alert_20min.precision * 100)}% precision on test),
+  but it catches only ~${fmt(t.regression_alert_20min.recall * 100)}% of disruption minutes. Honest takeaway: the model can confirm that a disruption is under way
+  ("don't go wait at DTX"), but it cannot see one coming. I did not try further variants, to avoid tuning until something passes.`;
+
+$("worst").innerHTML = "<tr><th>Date</th><th class='n'>Model MAE that day</th><th class='n'>Disruption minutes</th></tr>" +
+  R.worst_days.map(w => `<tr><td>${w.date}</td><td class="n">${fmt(w.mae_ml, 2)} min</td><td class="n">${fmt(w.dis_min)}</td></tr>`).join("");
+$("ablation").innerHTML = "<tr><th>Gradient boosting trained with…</th><th class='n'>Validation MAE</th><th class='n'>Test MAE</th></tr>" +
+  R.ablation.map(a => `<tr><td>${a.feature_set}</td><td class="n">${fmt(a.val_MAE_min, 2)}</td><td class="n">${fmt(a.test_MAE_min, 2)}</td></tr>`).join("");
+
+function frame(id, W, H, m) { const host = $(id); host.innerHTML = "";
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, host);
+  return { host, svg, W, H, m, iw: W - m.l - m.r, ih: H - m.t - m.b }; }
+const lin = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+
+function bars() {
+  const c1 = css("--s2"), c2 = css("--s1");
+  legend("lg-bars", [["All test minutes", c1, "box"], ["My use case (evenings & weekends)", c2, "box"]]);
+  const f = frame("c-bars", 760, 46 * methods.length + 30, { t: 6, r: 50, b: 24, l: 200 });
+  const max = Math.ceil(Math.max(...methods.map(m => Math.max(T[m].all.MAE_min, uc(m)))));
+  const x = lin(0, max, f.m.l, f.W - f.m.r);
+  for (let i = 0; i <= max; i++) { el("line", { x1: x(i), x2: x(i), y1: f.m.t, y2: f.H - f.m.b, stroke: css("--grid") }, f.svg);
+    const tt = el("text", { x: x(i), y: f.H - 6, "text-anchor": "middle" }, f.svg); tt.textContent = i + " min"; }
+  methods.forEach((m, i) => { const y0 = f.m.t + i * 46 + 6;
+    const lab = el("text", { x: f.m.l - 10, y: y0 + 19, "text-anchor": "end", style: `fill:${css("--text")};font-size:12px;font-weight:${m === MAIN ? 650 : 400}` }, f.svg);
+    lab.textContent = m;
+    [[T[m].all.MAE_min, c1, "all test minutes"], [uc(m), c2, "evenings & weekends"]].forEach(([v, c, k], j) => {
+      const yy = y0 + j * 16, r = el("rect", { x: f.m.l, y: yy, width: x(v) - f.m.l, height: 14, rx: 3, fill: c }, f.svg);
+      const tt = el("text", { x: x(v) + 5, y: yy + 11 }, f.svg); tt.textContent = fmt(v, 2);
+      r.addEventListener("mousemove", e => showTip(`<b>${m}</b><br>${k}: <b>${fmt(v, 2)}</b> min MAE`, e)); r.addEventListener("mouseleave", hideTip); }); });
+}
+
+function evening() {
+  const D = R.sample_evening.filter(d => d.minute >= 1200 && d.minute <= 1320), cA = css("--actual"), cM = css("--s1"), cR = css("--s2");
+  legend("lg-eve", [["What actually happened", cA], [MAIN, cM], ["90% upper bound (model)", cM, "dash"], [RULE, cR]]);
+  $("eve-cap").textContent = `Saturday ${R.sample_evening_date}, 20:00–22:00 (a typical after-dinner window): the last Saturday in the test set, chosen by that rule rather than by looking at errors. The full evening from 17:00 is in results/test_predictions.csv.gz.
+    Each point: if I check my phone at this minute, how long from the platform to Kendall? The saw-tooth is the wait shrinking as a train approaches. Hover for values.`;
+  const f = frame("c-eve", 760, 280, { t: 10, r: 12, b: 28, l: 44 });
+  const n = D.length, x = i => f.m.l + i / (n - 1) * f.iw;
+  const max = Math.min(40, Math.ceil(Math.max(...D.map(d => Math.max(d.truth, d.upper_model))) / 60 / 5) * 5);
+  const y = lin(0, max, f.H - f.m.b, f.m.t), ym = s => y(Math.min(max, s / 60));
+  for (let v = 0; v <= max; v += 5) { el("line", { x1: f.m.l, x2: f.W - f.m.r, y1: y(v), y2: y(v), stroke: css("--grid") }, f.svg);
+    const tt = el("text", { x: f.m.l - 6, y: y(v) + 4, "text-anchor": "end" }, f.svg); tt.textContent = v + "m"; }
+  const line = (key, c, w, dash) => el("polyline", { points: D.map((d, i) => `${x(i)},${ym(d[key])}`).join(" "), fill: "none", stroke: c,
+    "stroke-width": w, "stroke-dasharray": dash || "", "stroke-linejoin": "round" }, f.svg);
+  line("upper_model", cM, 1.5, "4 3"); line(RULE, cR, 1.5); line(MAIN, cM, 2); line("truth", cA, 1.6);
+  D.forEach((d, i) => { if (d.minute % 15 === 0) { const tt = el("text", { x: x(i), y: f.H - 8, "text-anchor": "middle" }, f.svg); tt.textContent = clock(d.minute); } });
+  const cross = el("line", { y1: f.m.t, y2: f.H - f.m.b, stroke: css("--text-2"), opacity: 0 }, f.svg);
+  const hit = el("rect", { x: f.m.l, y: f.m.t, width: f.iw, height: f.ih, fill: "transparent" }, f.svg);
+  hit.addEventListener("mousemove", e => { const b = f.svg.getBoundingClientRect(), px = (e.clientX - b.left) / b.width * f.W;
+    const i = Math.max(0, Math.min(n - 1, Math.round((px - f.m.l) / f.iw * (n - 1)))), d = D[i];
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", .5);
+    showTip(`<b>${clock(d.minute)}</b> (on platform ${clock(d.minute + 5)})<br>Actual: <b>${fmt(d.truth / 60, 1)}</b> min<br>${MAIN}: <b>${fmt(d[MAIN] / 60, 1)}</b> (≤ ${fmt(d.upper_model / 60, 1)})<br>${RULE}: <b>${fmt(d[RULE] / 60, 1)}</b>`, e); });
+  hit.addEventListener("mouseleave", () => { cross.setAttribute("opacity", 0); hideTip(); });
+}
+
+const NAMES = { next1_rem: "where the next train is", next1_eta: "next train's projected arrival", n_trunk: "trains on the trunk (Andrew–S. Station)",
+  next1_age: "how long the next train has been stationary", minute: "time of day", since_last_dtx: "time since last train left DTX",
+  max_age_upstream: "longest-stationary visible train", next2_eta: "second train's projected arrival", recent_ride: "recent DTX→Kendall ride times",
+  n_before_me: "trains due before I arrive", sched_hw: "scheduled headway", next2_rem: "where the second train is", rule_countdown: "countdown-rule estimate",
+  hw1: "last gap between trains", n_between: "trains between DTX and Kendall", since_last_kendall: "time since last Kendall arrival" };
+function imp() {
+  const D = R.importance.slice(0, 10), c = css("--s1");
+  const f = frame("c-imp", 760, D.length * 26 + 26, { t: 4, r: 60, b: 22, l: 280 });
+  const max = Math.max(...D.map(d => d.mae_increase_min)), x = lin(0, max, f.m.l, f.W - f.m.r);
+  D.forEach((d, i) => { const yy = f.m.t + i * 26;
+    const r = el("rect", { x: f.m.l, y: yy + 4, width: Math.max(1, x(Math.max(0, d.mae_increase_min)) - f.m.l), height: 16, rx: 3, fill: c }, f.svg);
+    const l = el("text", { x: f.m.l - 8, y: yy + 16, "text-anchor": "end", style: `fill:${css("--text")};font-size:12px` }, f.svg); l.textContent = NAMES[d.feature] || d.feature;
+    const tt = el("text", { x: x(Math.max(0, d.mae_increase_min)) + 5, y: yy + 16 }, f.svg); tt.textContent = "+" + fmt(d.mae_increase_min, 2) + " min";
+    r.addEventListener("mousemove", e => showTip(`<b>${d.feature}</b><br>shuffling it raises MAE by <b>${fmt(d.mae_increase_min, 3)}</b> min`, e)); r.addEventListener("mouseleave", hideTip); });
+  const tt = el("text", { x: f.m.l, y: f.H - 4 }, f.svg); tt.textContent = "MAE increase when shuffled";
+}
+
+const draw = () => { bars(); evening(); imp(); };
+draw();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+})();
+</script>
+</body>
+</html>

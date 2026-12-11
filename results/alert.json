@@ -1,0 +1,31 @@
+{
+  "criterion": {
+    "min_precision": 0.5,
+    "target_recall": 0.25
+  },
+  "validation": {
+    "classifier_avg_precision": 0.2296304368076443,
+    "classifier_at_threshold": {
+      "precision": 0.5,
+      "recall": 0.1595197255574614,
+      "alerts_pct_of_minutes": 0.42966042966042967
+    },
+    "threshold": 0.1899736130016995,
+    "regression_alert_20min": {
+      "precision": 0.8181818181818182,
+      "recall": 0.1312178387650086,
+      "alerts_pct_of_minutes": 0.215985215985216
+    }
+  },
+  "success_on_validation": false,
+  "test": {
+    "classifier_avg_precision": 0.20491503352900095,
+    "classifier_at_threshold": null,
+    "regression_alert_20min": {
+      "precision": 0.7207792207792207,
+      "recall": 0.09462915601023018,
+      "alerts_pct_of_minutes": 0.1542328916664163
+    },
+    "base_rate": 0.01174773908601989
+  }
+}
